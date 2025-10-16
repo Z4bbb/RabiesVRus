@@ -21,6 +21,8 @@ public class CebuColorManager : MonoBehaviour
     public Slider yearSlider;
     public Text yearLabel;
     public TMP_Text yearHandleLabel;
+    public InfoPanelUI infoPanel;
+
 
     // [Header("3D Button Reference (Optional)")]
     // public PlayButton controlButton; // assign "button" root here in Inspector
@@ -28,6 +30,8 @@ public class CebuColorManager : MonoBehaviour
     private Dictionary<string, int[]> barangayData = new Dictionary<string, int[]>();
     private int yearIndex = 0;
     private bool isPlaying = false;
+    private string selectedBarangay = null;
+
 
     void Start()
     {
@@ -109,7 +113,28 @@ public class CebuColorManager : MonoBehaviour
         int year = startYear + yearIndex;
         if (yearLabel != null) yearLabel.text = "Year: " + year;
         if (yearHandleLabel != null) yearHandleLabel.text = year.ToString();
+
+        // Update info panel depending on selection
+        if (infoPanel != null)
+        {
+            if (selectedBarangay != null && barangayData.ContainsKey(selectedBarangay))
+            {
+                int cases = barangayData[selectedBarangay][yearIndex];
+                infoPanel.ShowBarangay(selectedBarangay, year, cases);
+            }
+            else if (barangayData.ContainsKey("TOTAL"))
+            {
+                int totalCases = barangayData["TOTAL"][yearIndex];
+                infoPanel.ShowDefault(year, totalCases);
+            }
+            else
+            {
+                infoPanel.ShowDefault(year, 0);
+            }
+        }
     }
+
+
 
     Color GetColorBySeverity(int cases)
     {
@@ -168,4 +193,34 @@ public class CebuColorManager : MonoBehaviour
             yield return new WaitForSeconds(1.5f);
         }
     }
+
+    public void OnBarangayClicked(string barangayName)
+    {
+        Debug.Log("Clicked on: " + barangayName);
+        selectedBarangay = barangayName;
+
+        int year = startYear + yearIndex;
+        if (infoPanel != null && barangayData.ContainsKey(barangayName))
+        {
+            int cases = barangayData[barangayName][yearIndex];
+            infoPanel.ShowBarangay(barangayName, year, cases);
+        }
+    }
+
+    public void OnBarangayReleased()
+    {
+        selectedBarangay = null;
+
+        int year = startYear + yearIndex;
+        if (barangayData.ContainsKey("TOTAL"))
+        {
+            int totalCases = barangayData["TOTAL"][yearIndex];
+            infoPanel.ShowDefault(year, totalCases);
+        }
+        else 
+        {
+            infoPanel.ShowDefault(year, 0);
+        }
+    }
+
 }
