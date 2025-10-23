@@ -7,6 +7,7 @@ TagManager:
   - ControlButton
   - Controller
   - Barangay
+  - FaucetHandle
   layers:
   - Default
   - TransparentFX
