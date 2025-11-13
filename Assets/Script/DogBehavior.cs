@@ -3,17 +3,13 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-
 public class DogBehavior : MonoBehaviour
 {
     [Header("References")]
     public Animator animator;
     public Transform player;
-    public Volume postProcessingVolume;  // assign TrackingSpace Volume here
+    public Volume postProcessingVolume;
     private Vignette vignette;
-
-
-
 
     [Header("Detection Settings")]
     public float detectionRange = 10f;
@@ -22,6 +18,12 @@ public class DogBehavior : MonoBehaviour
 
     private bool isRunning = false;
     private bool isAttacking = false;
+    private bool isReturning = false;
+    private Vector3 homePosition;
+    private bool hasAttacked = false;
+    private Quaternion homeRotation; // 🟢 original rotation
+
+
 
     void Start()
     {
@@ -34,22 +36,21 @@ public class DogBehavior : MonoBehaviour
         if (postProcessingVolume != null)
         {
             postProcessingVolume.profile.TryGet(out vignette);
-            postProcessingVolume.enabled = false; // make sure off at start
+            postProcessingVolume.enabled = false;
         }
+
+        homePosition = transform.position;
+        homeRotation = transform.rotation; // 🟢 save original rotation
     }
 
     void Update()
     {
-        if (player == null)
-        {
-            Debug.Log("No player assigned.");
-            return;
-        }
+        if (player == null) return;
+        if (isReturning) return; // 🟢 prevent chasing while returning
 
-        Debug.Log("There is player assigned.");
         float distance = Vector3.Distance(transform.position, player.position);
-        Debug.Log("distance to player: " + distance);
-        // 🟢 Player detected in range (start chasing)
+
+        // 🟢 Chase
         if (distance <= detectionRange && distance > attackRange)
         {
             if (!isRunning)
@@ -57,36 +58,38 @@ public class DogBehavior : MonoBehaviour
 
             MoveTowardsPlayer();
         }
-        // 🔴 Player close enough (attack)
+        // 🔴 Attack
         else if (distance <= attackRange)
         {
-            if (!isAttacking)
+            if (!isAttacking && !hasAttacked)
                 StartCoroutine(AttackRoutine());
         }
-        // ⚪ Player out of range (idle)
+        // ⚪ Idle
         else
         {
+             // ReturnToIdle();
             if (isRunning || isAttacking)
-                ReturnToIdle();
+                ReturnHomeRoutine(); 
         }
     }
 
     void StartRunning()
     {
-        Debug.Log("[DogTest] -> Running");
         isRunning = true;
         isAttacking = false;
         animator.ResetTrigger("Attack");
         animator.SetBool("IsRunning", true);
+        Debug.Log("[DogTest] -> Running");
     }
 
     void MoveTowardsPlayer()
     {
-        Vector3 direction = (player.position - transform.position).normalized;
-        direction.y = 0; // prevent tilting upward/downward
-
-        transform.position += direction * moveSpeed * Time.deltaTime;
-        transform.LookAt(new Vector3(player.position.x, transform.position.y, player.position.z));
+        if(!hasAttacked){
+            Vector3 direction = (player.position - transform.position).normalized;
+            direction.y = 0;
+            transform.position += direction * moveSpeed * Time.deltaTime;
+            transform.LookAt(new Vector3(player.position.x, transform.position.y, player.position.z));
+        }
     }
 
     IEnumerator AttackRoutine()
@@ -94,47 +97,65 @@ public class DogBehavior : MonoBehaviour
         Debug.Log("[DogTest] -> Attack");
         isAttacking = true;
         isRunning = false;
+        hasAttacked = true;
 
         animator.SetBool("IsRunning", false);
         animator.SetTrigger("Attack");
 
-        // 🟢 Enable vignette flash object
-        // if (vignetteFlash != null)
-        // {
-        //     vignetteFlash.SetActive(true);
-        //     Debug.Log("[DogTest] -> Vignette Flash Enabled!");
-        // }
+        // Enable vignette
         if (postProcessingVolume != null)
         {
             postProcessingVolume.enabled = true;
             if (vignette != null)
             {
                 vignette.active = true;
-                vignette.intensity.Override(0.45f); // adjust for stronger or weaker effect
+                vignette.intensity.Override(0.45f);
             }
-            Debug.Log("[DogTest] -> Vignette Enabled!");
         }
 
+        yield return new WaitForSeconds(1.5f);
 
-        yield return new WaitForSeconds(1.5f); // ⏳ wait for attack animation to play
-        
+        // Disable vignette after attack
+        // if (postProcessingVolume != null)
+        //     postProcessingVolume.enabled = false;
 
-         // 🔴 Disable the vignette again
-        // if (vignette != null)
-        //     vignette.active = false;
-        // postProcessingVolume.enabled = false;
-        
-        ReturnToIdle();
+        // 🟢 Start return animation
+        StartCoroutine(ReturnHomeRoutine());
     }
+
+    IEnumerator ReturnHomeRoutine()
+    {
+        Debug.Log("[DogTest] -> Returning Home");
+        isReturning = true;
+        isAttacking = false;
+
+        animator.SetBool("IsRunning", true); // ✅ trigger run animation
+
+        while (Vector3.Distance(transform.position, homePosition) > 0.1f)
+        {
+            Vector3 direction = (homePosition - transform.position).normalized;
+            direction.y = 0;
+            transform.position += direction * moveSpeed * Time.deltaTime;
+            transform.LookAt(new Vector3(homePosition.x, transform.position.y, homePosition.z));
+            yield return null;
+        }
+
+        // ✅ Arrived home: stop running and transition to Idle
+        animator.SetBool("IsRunning", false);
+        transform.rotation = homeRotation; // 🟢 face original direction
+        isReturning = false;
+        // hasAttacked = false;  // ready to attack next time
+        Debug.Log("[DogTest] -> Back at home (Idle)");
+    }
+
 
     void ReturnToIdle()
     {
-        Debug.Log("[DogTest] -> Idle");
         isRunning = false;
         isAttacking = false;
-
         animator.ResetTrigger("Attack");
         animator.SetBool("IsRunning", false);
+        Debug.Log("[DogTest] -> Idle");
     }
 
     void OnDrawGizmosSelected()
