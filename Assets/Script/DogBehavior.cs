@@ -121,6 +121,7 @@ public class DogBehavior : MonoBehaviour
 
         // 🟢 Start return animation
         StartCoroutine(ReturnHomeRoutine());
+        FindObjectOfType<FirstAidUI>().ShowFirstAidPanel();
     }
 
     IEnumerator ReturnHomeRoutine()

@@ -11,6 +11,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Command Center.unity
     guid: 381ce6170da5c2a47b5b30cfd1c415c5
+  - enabled: 1
+    path: Assets/Scenes/BRP Sample Scene 1.unity
+    guid: ac4d85553b15720469bdab92e6e3fd1a
+  - enabled: 1
+    path: Assets/Scenes/Urban.unity
+    guid: a19668dc185fa304e9b3fba1413e31a8
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: bea039fab72647f4b8ad6fdbabf38fd3, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
