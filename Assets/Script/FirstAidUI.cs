@@ -6,6 +6,7 @@ public class FirstAidUI : MonoBehaviour
 {
     public GameObject firstAidPanel;
     public Button firstAidButton;
+    public SceneController sceneController;
 
     void Start()
     {
@@ -50,16 +51,7 @@ public class FirstAidUI : MonoBehaviour
     public void GoToBathroomScene()
     {
         Debug.Log("🚀 VR Button Clicked - Loading bathroom scene...");
-        
-        string sceneName = "BRP Sample Scene 1";
-        
-        if (Application.CanStreamedLevelBeLoaded(sceneName))
-        {
-            SceneManager.LoadScene(sceneName);
-        }
-        else
-        {
-            Debug.LogError($"❌ Scene '{sceneName}' not found in build settings!");
-        }
+
+        sceneController.LoadScene("Bathroom");
     }
 }

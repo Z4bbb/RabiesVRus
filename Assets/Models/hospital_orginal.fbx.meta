@@ -8,17 +8,17 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: all
-    second: {fileID: 2100000, guid: 315f4c3d29936114e9349d11d505c512, type: 2}
+    second: {fileID: 2100000, guid: 70ca15d93eec14e43839c523ba8be230, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: glass
-    second: {fileID: 2100000, guid: 3f110fa5095e83a4a9b511266ceb9110, type: 2}
+    second: {fileID: 2100000, guid: 3224099bea66f15489c76462cc513f92, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: wall3
-    second: {fileID: 2100000, guid: 276093aa2bc860147bea0c7077c810af, type: 2}
+    second: {fileID: 2100000, guid: 8d023395be134b84e9fc05d883f20e0a, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
