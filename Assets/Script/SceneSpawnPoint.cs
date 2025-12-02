@@ -22,7 +22,7 @@ public class SceneSpawnPoint : MonoBehaviour
         
         if (rig != null)
         {
-            rig.transform.position = new Vector3(5f, 1f, 5.6f);
+            rig.transform.position = new Vector3(5f, 1.83f, 5.6f);
             rig.transform.rotation = Quaternion.identity;
             
             Debug.Log($"✔ Rig positioned and XR recentered");
