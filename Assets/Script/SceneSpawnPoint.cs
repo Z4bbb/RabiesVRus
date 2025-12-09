@@ -18,11 +18,11 @@ public class SceneSpawnPoint : MonoBehaviour
         
         yield return new WaitForSeconds(0.1f);
         
-        GameObject rig = GameObject.Find("[BuildingBlock] Camera Rig");
+        GameObject rig = GameObject.Find("[BuildingBlock] Camera Rig (2)");
         
         if (rig != null)
         {
-            rig.transform.position = new Vector3(5f, 1.83f, 5.6f);
+            rig.transform.position = new Vector3(5f, 0f, 5.6f);
             rig.transform.rotation = Quaternion.identity;
             
             Debug.Log($"✔ Rig positioned and XR recentered");

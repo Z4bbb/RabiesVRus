@@ -9,6 +9,18 @@ TagManager:
   - Barangay
   - FaucetHandle
   - Water
+  - QDSUIBackplateGradient
+  - QDSUIPrimaryButton
+  - QDSUISecondaryButton
+  - QDSUISharedThemeColor
+  - QDSUIAccentColor
+  - QDSUITextInvertedColor
+  - QDSUIIcon
+  - QDSUITextSecondaryInvertedColor
+  - QDSUIBorderlessButton
+  - QDSUISection
+  - QDSUIToggleButton
+  - QDSUITextSecondaryColor
   layers:
   - Default
   - TransparentFX
@@ -40,7 +52,7 @@ TagManager:
   - 
   - 
   - 
-  - 
+  - XR Simulation
   - 
   m_SortingLayers:
   - name: Default
