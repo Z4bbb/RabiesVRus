@@ -25,34 +25,127 @@ public class DogBehavior : MonoBehaviour
 
 
 
-    void Start()
+    // void Start()
+    // {
+    //     if (animator == null)
+    //         animator = GetComponent<Animator>();
+
+    //     if (player == null && GameObject.FindWithTag("Player"))
+    //         player = GameObject.FindWithTag("Player").transform;
+
+    //     if (postProcessingVolume != null)
+    //     {
+    //         postProcessingVolume.profile.TryGet(out vignette);
+    //         postProcessingVolume.enabled = false;
+    //     }
+
+    //     homePosition = transform.position;
+    //     homeRotation = transform.rotation; // 🟢 save original rotation
+    // }
+    void Awake()
     {
-        if (animator == null)
-            animator = GetComponent<Animator>();
-
-        if (player == null && GameObject.FindWithTag("Player"))
-            player = GameObject.FindWithTag("Player").transform;
-
-        if (postProcessingVolume != null)
+        // --- Player assignment
+        if (player == null)
         {
-            postProcessingVolume.profile.TryGet(out vignette);
-            postProcessingVolume.enabled = false;
-        }
+            // Try finding by tag first
+            GameObject playerObj = GameObject.FindWithTag("MainCamera");
 
-        homePosition = transform.position;
-        homeRotation = transform.rotation; // 🟢 save original rotation
+            if (playerObj != null)
+            {
+                player = playerObj.transform;
+                Debug.Log("[DogTest] Player assigned by tag.");
+            }
+            else
+            {
+                // If not found, look for persistent OVRCameraRig
+                GameObject cameraRig = GameObject.Find("[BuildingBlock] Camera Rig"); // root of your persistent camera
+                if (cameraRig != null)
+                {
+                    Transform centerEye = cameraRig.transform.Find("TrackingSpace/CenterEyeAnchor");
+                    if (centerEye != null)
+                    {
+                        player = centerEye;
+                        Debug.Log("[DogTest] Player assigned to persistent camera CenterEyeAnchor.");
+                    }
+                    else
+                    {
+                        Debug.LogWarning("[DogTest] CenterEyeAnchor not found in OVRCameraRig.");
+                    }
+                }
+                else
+                {
+                    Debug.LogWarning("[DogTest] OVRCameraRig not found in scene.");
+                }
+            }
+        }
+        // --- Post-processing setup
+        if (player != null)
+        {
+            // Try getting a Volume on the camera parent
+            Camera cam = player.GetComponentInParent<Camera>();
+            if (cam == null)
+            {
+                Debug.LogWarning("[DogTest] No camera found in parent hierarchy.");
+                return;
+            }
+
+            if (postProcessingVolume == null)
+            {
+                postProcessingVolume = cam.GetComponent<Volume>();
+
+                // If no Volume exists, create one
+                if (postProcessingVolume == null)
+                {
+                    postProcessingVolume = cam.gameObject.AddComponent<Volume>();
+                    postProcessingVolume.isGlobal = true;
+                    postProcessingVolume.priority = 10;
+
+                    postProcessingVolume.profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                }
+            }
+
+            // --- Get the Vignette override from the VolumeProfile
+            if (postProcessingVolume.profile != null)
+            {
+                if (!postProcessingVolume.profile.TryGet<Vignette>(out vignette))
+                {
+                    // If not found, create a new Vignette override
+                    vignette = postProcessingVolume.profile.Add<Vignette>();
+                }
+
+                vignette.active = false;       // start disabled
+                vignette.intensity.Override(0f);
+                Debug.Log("[DogTest] Vignette initialized successfully.");
+            }
+            else
+            {
+                Debug.LogWarning("[DogTest] PostProcessingVolume has no profile.");
+            }
+        }
+        else
+        {
+            Debug.LogWarning("[DogTest] Player not assigned, skipping post-processing setup.");
+        }
     }
+
 
     void Update()
     {
         if (player == null) return;
         if (isReturning) return; // 🟢 prevent chasing while returning
 
-        float distance = Vector3.Distance(transform.position, player.position);
+        Vector3 flatDogPos = new Vector3(transform.position.x, 0, transform.position.z);
+        Vector3 flatPlayerPos = new Vector3(player.position.x, 0, player.position.z);
+
+        float distance = Vector3.Distance(flatDogPos, flatPlayerPos);
+        // float distance = Vector3.Distance(transform.position, player.position);
+        // --- Debug the distance
+        Debug.Log("[DogTest] Distance to player: " + distance);
 
         // 🟢 Chase
         if (distance <= detectionRange && distance > attackRange)
         {
+            Debug.LogWarning("Chasing Player");
             if (!isRunning)
                 StartRunning();
 
@@ -61,12 +154,14 @@ public class DogBehavior : MonoBehaviour
         // 🔴 Attack
         else if (distance <= attackRange)
         {
+            Debug.LogWarning("Attacking Player");
             if (!isAttacking && !hasAttacked)
                 StartCoroutine(AttackRoutine());
         }
         // ⚪ Idle
         else
         {
+            Debug.LogWarning("Returning Home / Idling");
              // ReturnToIdle();
             if (isRunning || isAttacking)
                 ReturnHomeRoutine(); 
@@ -75,6 +170,7 @@ public class DogBehavior : MonoBehaviour
 
     void StartRunning()
     {
+        Debug.LogWarning("Starting to Run");
         isRunning = true;
         isAttacking = false;
         animator.ResetTrigger("Attack");
@@ -84,6 +180,7 @@ public class DogBehavior : MonoBehaviour
 
     void MoveTowardsPlayer()
     {
+        Debug.LogWarning("Moving Towards Player");
         if(!hasAttacked){
             Vector3 direction = (player.position - transform.position).normalized;
             direction.y = 0;
@@ -105,12 +202,24 @@ public class DogBehavior : MonoBehaviour
         // Enable vignette
         if (postProcessingVolume != null)
         {
+            Debug.Log("Processing Volume Enabled");
             postProcessingVolume.enabled = true;
             if (vignette != null)
             {
                 vignette.active = true;
                 vignette.intensity.Override(0.45f);
+                Debug.Log(" Vignette Enabled");
             }
+            else
+            {
+                vignette.active = true;
+                vignette.intensity.Override(0.45f);
+                Debug.LogWarning(" Vignette not found in volume.");
+            }
+        }
+        else
+        {
+            Debug.LogWarning("Post Processing Volume not assigned.");
         }
 
         yield return new WaitForSeconds(1.5f);
@@ -166,4 +275,19 @@ public class DogBehavior : MonoBehaviour
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, attackRange);
     }
+
+    //Disable the vignette when the object is disabled
+    public void DisableVignette()
+    {
+        if (postProcessingVolume != null)
+        {
+            postProcessingVolume.enabled = false;
+
+            if (vignette != null)
+            {
+                vignette.active = false;
+            }
+        }
+    }
+
 }

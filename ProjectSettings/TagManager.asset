@@ -21,6 +21,10 @@ TagManager:
   - QDSUISection
   - QDSUIToggleButton
   - QDSUITextSecondaryColor
+  - QDSUIToggleBorderlessButton
+  - QDSUIToggleSwitch
+  - QDSUITooltip
+  - 'PlayerSpawnPoint '
   layers:
   - Default
   - TransparentFX
