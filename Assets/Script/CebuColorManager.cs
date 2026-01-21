@@ -15,7 +15,7 @@ public class CebuColorManager : MonoBehaviour
     public int endYear = 2024;
 
     [Header("CSV Settings")]
-    public string csvFileName = "rabies_data.csv"; // put this file in StreamingAssets
+    public string csvFileName = "BarangayRabiesData.csv"; // put this file in StreamingAssets
 
     [Header("UI References")]
     public Slider yearSlider;
@@ -114,21 +114,27 @@ public class CebuColorManager : MonoBehaviour
         if (yearLabel != null) yearLabel.text = "Year: " + year;
         if (yearHandleLabel != null) yearHandleLabel.text = year.ToString();
 
+        // ADD THIS DEBUG
+        Debug.Log($"UpdateBarangayColors - selectedBarangay: '{selectedBarangay}' | infoPanel null? {infoPanel == null}");
+
         // Update info panel depending on selection
         if (infoPanel != null)
         {
             if (selectedBarangay != null && barangayData.ContainsKey(selectedBarangay))
             {
                 int cases = barangayData[selectedBarangay][yearIndex];
+                Debug.Log($"Showing barangay: {selectedBarangay}, cases: {cases}");
                 infoPanel.ShowBarangay(selectedBarangay, year, cases);
             }
             else if (barangayData.ContainsKey("TOTAL"))
             {
                 int totalCases = barangayData["TOTAL"][yearIndex];
+                Debug.Log($"Showing default - selectedBarangay was: '{selectedBarangay}'");
                 infoPanel.ShowDefault(year, totalCases);
             }
             else
             {
+                Debug.Log("Showing default - no TOTAL data");
                 infoPanel.ShowDefault(year, 0);
             }
         }
@@ -196,31 +202,50 @@ public class CebuColorManager : MonoBehaviour
 
     public void OnBarangayClicked(string barangayName)
     {
-        Debug.Log("Clicked on: " + barangayName);
+        // Debug.Log("Clicked on: " + barangayName);
+
+        Debug.Log($"Clicked: '{barangayName}' | Exists in CSV: {barangayData.ContainsKey(barangayName)}");
+    
+        // Verify the barangay exists in data
+        if (!barangayData.ContainsKey(barangayName))
+        {
+            Debug.LogWarning($"Barangay '{barangayName}' not found in CSV data!");
+            return;
+        }
+        
         selectedBarangay = barangayName;
 
-        int year = startYear + yearIndex;
-        if (infoPanel != null && barangayData.ContainsKey(barangayName))
-        {
-            int cases = barangayData[barangayName][yearIndex];
-            infoPanel.ShowBarangay(barangayName, year, cases);
-        }
+        // Force update to reflect the selection
+        UpdateBarangayColors();
+
+        // int year = startYear + yearIndex;
+        // int cases = barangayData[barangayName][yearIndex];
+        // infoPanel.ShowBarangay(barangayName, year, cases);
+
+        // if (infoPanel != null && barangayData.ContainsKey(barangayName))
+        // {
+        //     int cases = barangayData[barangayName][yearIndex];
+        //     infoPanel.ShowBarangay(barangayName, year, cases);
+        // }
     }
 
     public void OnBarangayReleased()
     {
         selectedBarangay = null;
 
-        int year = startYear + yearIndex;
-        if (barangayData.ContainsKey("TOTAL"))
-        {
-            int totalCases = barangayData["TOTAL"][yearIndex];
-            infoPanel.ShowDefault(year, totalCases);
-        }
-        else 
-        {
-            infoPanel.ShowDefault(year, 0);
-        }
+        // int year = startYear + yearIndex;
+        // if (barangayData.ContainsKey("TOTAL"))
+        // {
+        //     int totalCases = barangayData["TOTAL"][yearIndex];
+        //     infoPanel.ShowDefault(year, totalCases);
+        // }
+        // else 
+        // {
+        //     infoPanel.ShowDefault(year, 0);
+        // }
+
+        // Force update to show default
+        UpdateBarangayColors();
     }
 
 }
