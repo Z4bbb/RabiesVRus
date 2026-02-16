@@ -25,6 +25,7 @@ TagManager:
   - QDSUIToggleSwitch
   - QDSUITooltip
   - 'PlayerSpawnPoint '
+  - SamplesInfoPanel
   layers:
   - Default
   - TransparentFX
@@ -37,7 +38,7 @@ TagManager:
   - Barangay
   - Post Processing
   - Soap
-  - 
+  - Boundary
   - 
   - 
   - 
