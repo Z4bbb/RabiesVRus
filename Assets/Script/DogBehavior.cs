@@ -199,6 +199,9 @@ public class DogBehavior : MonoBehaviour
         animator.SetBool("IsRunning", false);
         animator.SetTrigger("Attack");
 
+        FindObjectOfType<DamageVignette>().OnDogBite();
+
+
         // Enable vignette
         if (postProcessingVolume != null)
         {
