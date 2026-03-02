@@ -1,0 +1,33 @@
+using UnityEngine;
+using Oculus.Interaction.Input;
+
+public class ControllerHandAnimator : MonoBehaviour
+{
+    public Animator animator;
+    public ControllerRef controllerRef;
+
+    private IController controller;
+
+    void Start()
+    {
+        controller = controllerRef.Controller;
+    }
+
+    void Update()
+    {
+        if (controller == null)
+            return;
+
+        // Trigger (index finger)
+        if (controller.TryGetFloat(ControllerInput.IndexTrigger, out float trigger))
+        {
+            animator.SetFloat("Trigger", trigger);
+        }
+
+        // Grip (hand squeeze)
+        if (controller.TryGetFloat(ControllerInput.HandTrigger, out float grip))
+        {
+            animator.SetFloat("Grip", grip);
+        }
+    }
+}
